@@ -1,0 +1,271 @@
+.mobile-page-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #e9eef5;
+}
+
+.mobile-phone {
+  position: relative;
+  width: min(430px, 100%);
+  min-height: min(860px, calc(100vh - 40px));
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f7f8fa;
+  box-shadow: var(--shadow);
+}
+
+.mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.icon-button {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  background: #fff;
+  cursor: pointer;
+}
+
+.mobile-content {
+  height: calc(min(860px, 100vh - 40px) - 136px);
+  overflow-y: auto;
+  padding-bottom: 82px;
+}
+
+.mobile-tabs {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 62px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+.mobile-tabs button {
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.mobile-tabs button.active {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.shop-hero {
+  padding: 18px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(15, 36, 63, 0.88), rgba(15, 36, 63, 0.42)),
+    url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80') center/cover;
+}
+
+.shop-hero h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.menu-layout {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  min-height: 560px;
+}
+
+.category-rail {
+  background: #f0f3f7;
+}
+
+.category-rail button {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-rail button.active {
+  color: var(--text);
+  border-left-color: var(--brand);
+  background: #fff;
+  font-weight: 700;
+}
+
+.food-list {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.food-card {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.food-card img {
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.food-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.food-card p {
+  height: 36px;
+  margin: 4px 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.food-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-bar {
+  position: absolute;
+  right: 12px;
+  bottom: 72px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 8px 10px;
+  color: #fff;
+  background: #172033;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.cart-summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.cart-summary span {
+  display: block;
+  color: #bdc7d8;
+  font-size: 12px;
+}
+
+.cart-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--brand);
+  border-radius: 50%;
+}
+
+.mobile-section {
+  padding: 14px;
+}
+
+.mobile-card {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.detail-sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #eef2f7;
+}
+
+.detail-sheet h3,
+.detail-dishes h4 {
+  margin: 0;
+}
+
+.detail-desc {
+  margin: 0;
+  color: var(--muted);
+}
+
+.detail-price {
+  color: #e1251b;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.detail-dishes {
+  display: grid;
+  gap: 8px;
+}
+
+.detail-dish-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+
+@media (max-width: 520px) {
+  .mobile-page-shell {
+    padding: 0;
+  }
+
+  .mobile-phone {
+    min-height: 100vh;
+    border-radius: 0;
+  }
+
+  .mobile-content {
+    height: calc(100vh - 138px);
+  }
+}

@@ -1,0 +1,17 @@
+import request from './request'
+
+export const searchOrders = (params) => request.get('/admin/orders', { params })
+export const getOrderDetail = (id) => request.get(`/admin/orders/${id}`)
+export const confirmOrder = (id) => request.patch(`/admin/orders/${id}/status`, { status: 3 })
+export const rejectOrder = (data) => request.patch(`/admin/orders/${data.id}/status`, { status: 6, reason: data.rejectionReason || data.reason })
+export const cancelAdminOrder = (data) => request.patch(`/admin/orders/${data.id}/status`, { status: 6, reason: data.cancelReason || data.reason })
+export const deliverOrder = (id) => request.patch(`/admin/orders/${id}/status`, { status: 4 })
+export const completeOrder = (id) => request.patch(`/admin/orders/${id}/status`, { status: 5 })
+export const getOrderStatistics = () => request.get('/admin/orders/statistics')
+export const submitOrder = (data) => request.post('/user/orders', data)
+export const payOrder = (data) => request.post(`/user/orders/${data.id || data.orderId}/payments`, data)
+export const pageUserOrder = (params) => request.get('/user/orders', { params })
+export const getUserOrderDetail = (id) => request.get(`/user/orders/${id}`)
+export const cancelUserOrder = (id) => request.patch(`/user/orders/${id}/status`, { status: 6 })
+export const repeatOrder = (id) => request.post('/user/cart-items/batches', { sourceOrderId: id })
+export const remindOrder = (id) => request.post(`/user/orders/${id}/reminders`)

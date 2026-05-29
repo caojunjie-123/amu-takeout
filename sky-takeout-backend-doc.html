@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>苍穹外卖复现项目 - 后端需求与接口文档</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --brand: #1f6feb;
+      --brand-soft: #e8f1ff;
+      --ok: #14804a;
+      --warn: #b54708;
+      --danger: #b42318;
+      --code: #10243e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: #0f243f;
+      color: #fff;
+      padding: 40px 24px;
+    }
+
+    header .inner,
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      line-height: 1.25;
+      margin: 0 0 14px;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin-top: 34px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+      font-size: 24px;
+    }
+
+    h3 {
+      margin-top: 24px;
+      font-size: 19px;
+    }
+
+    h4 {
+      margin-top: 18px;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 8px 0 14px;
+    }
+
+    main {
+      padding: 28px 24px 60px;
+    }
+
+    section,
+    .block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    .meta {
+      color: #d9e7ff;
+      max-width: 840px;
+    }
+
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      padding: 0;
+      margin: 14px 0 0;
+      list-style: none;
+    }
+
+    .toc a {
+      display: block;
+      padding: 10px 12px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      overflow-wrap: anywhere;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f4f8;
+      font-weight: 700;
+    }
+
+    code,
+    pre {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+    }
+
+    code {
+      color: var(--code);
+      background: #eef3f8;
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+
+    pre {
+      margin: 12px 0 18px;
+      padding: 14px;
+      overflow-x: auto;
+      color: #d6e4ff;
+      background: #0b1628;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .method {
+      display: inline-block;
+      min-width: 58px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .get {
+      background: #0969da;
+    }
+
+    .post {
+      background: #1a7f37;
+    }
+
+    .put {
+      background: #9a6700;
+    }
+
+    .delete {
+      background: #cf222e;
+    }
+
+    .patch {
+      background: #8250df;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 3px 5px 3px 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef3f8;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .note {
+      border-left: 4px solid var(--brand);
+      background: #f4f8ff;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+
+    .warning {
+      border-left-color: var(--warn);
+      background: #fff8ed;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    @media (max-width: 720px) {
+      header {
+        padding: 28px 18px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      main {
+        padding: 20px 14px 42px;
+      }
+
+      section,
+      .block {
+        padding: 16px;
+      }
+
+      th,
+      td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>苍穹外卖复现项目 - 后端需求与接口文档</h1>
+      <p class="meta">面向后端初学者的复现版设计文档。第一阶段先完成 Spring Boot + MySQL + MyBatis 的核心接口，不强制拆 DTO/VO，也不强制接入 Redis、定时任务、WebSocket、对象存储、微信登录与支付。</p>
+      <p class="small">版本：v1.0 ｜ 文档状态：评审稿 ｜ 建议后端端口：<code>8080</code> ｜ 建议接口前缀：<code>/admin</code>、<code>/user</code></p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2 id="toc">目录</h2>
+      <ul class="toc">
+        <li><a href="#overview">1. 项目概述</a></li>
+        <li><a href="#roles">2. 用户角色与业务范围</a></li>
+        <li><a href="#architecture">3. 后端架构</a></li>
+        <li><a href="#tech-stack">4. 技术栈建议</a></li>
+        <li><a href="#dependency-config">5. pom.xml 依赖与配置</a></li>
+        <li><a href="#api-standard">6. 接口规范</a></li>
+        <li><a href="#domain-model">7. 核心数据模型</a></li>
+        <li><a href="#admin-api">8. 管理端接口</a></li>
+        <li><a href="#user-api">9. 用户端接口</a></li>
+        <li><a href="#realtime-api">10. WebSocket 与订单通知</a></li>
+        <li><a href="#tasks">11. 定时任务与统计</a></li>
+        <li><a href="#security">12. 权限、安全与异常</a></li>
+        <li><a href="#milestones">13. 初学者实现路线</a></li>
+      </ul>
+    </section>
+
+    <section id="overview">
+      <h2>1. 项目概述</h2>
+      <p>苍穹外卖复现项目是一个前后端分离的外卖点餐系统，包含商家后台管理端和用户点餐端。后端提供统一 REST API，前端通过 HTTP 调用接口完成登录、菜品管理、套餐管理、购物车、下单、订单管理、统计报表等功能。</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>管理端</h3>
+          <p>给商家员工使用，负责门店营业状态、员工、分类、菜品、套餐、订单、数据统计等管理工作。</p>
+        </div>
+        <div class="card">
+          <h3>用户端</h3>
+          <p>给消费者使用，完成微信登录、浏览菜品、添加购物车、地址管理、下单、支付、查看订单等流程。</p>
+        </div>
+        <div class="card">
+          <h3>后端目标</h3>
+          <p>用 Spring Boot 分层架构完成可维护的接口服务。第一阶段先跑通数据库、接口、登录、CRUD 和下单主流程，后续再补缓存、支付、消息通知。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="roles">
+      <h2>2. 用户角色与业务范围</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>角色</th>
+            <th>入口</th>
+            <th>核心能力</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>管理员</td>
+            <td>管理端 Web</td>
+            <td>员工管理、全部业务数据维护、营业状态控制、统计报表查看。</td>
+          </tr>
+          <tr>
+            <td>普通员工</td>
+            <td>管理端 Web</td>
+            <td>菜品、套餐、订单处理。可按学习阶段先不做细粒度 RBAC。</td>
+          </tr>
+          <tr>
+            <td>消费者</td>
+            <td>用户端 H5/小程序风格 Web</td>
+            <td>登录、选餐、购物车、地址、下单、支付、订单查询、催单。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="architecture">
+      <h2>3. 后端架构</h2>
+      <p>推荐使用经典三层架构。初学阶段不必过度拆包，也不必一开始就建立完整的 <code>entity</code>、<code>dto</code>、<code>vo</code> 三套对象。可以先写简单版本，等你熟悉业务后再重构。</p>
+
+      <h3>3.1 第一阶段简化版结构</h3>
+      <p>如果你还没有学过 DTO、VO、Redis、定时任务，建议先用下面这个结构。它足够完成主流程，也更容易理解。</p>
+      <pre><code>sky-takeout
+├─ controller       接收请求、调用 service、返回 Result
+├─ service          写业务逻辑、处理事务
+├─ service.impl     service 接口的实现类
+├─ mapper           MyBatis 数据访问层
+├─ pojo             普通 Java 对象，先同时承担实体、请求参数、返回数据
+├─ result           统一响应 Result、分页结果 PageResult
+├─ exception        全局异常处理
+├─ interceptor      JWT 登录拦截器
+├─ config           WebMvc、拦截器、接口文档等基础配置
+└─ utils            JWT、日期、文件上传等工具类</code></pre>
+
+      <div class="note">
+        <strong>关于 entity / dto / vo：</strong>第一阶段可以先不拆。比如 <code>Employee</code> 既可以接收新增员工请求，也可以作为数据库实体返回给前端。等后面接口变复杂、字段需要隐藏或转换时，再拆成 <code>Employee</code>、<code>EmployeeDTO</code>、<code>EmployeeVO</code>。
+      </div>
+
+      <h3>3.2 进阶版结构</h3>
+      <p>等你熟悉项目以后，再逐步演进成下面这种更规范的结构。</p>
+      <pre><code>sky-takeout
+├─ controller       接收请求、参数校验、返回统一结果
+├─ service          业务逻辑、事务控制、组合多个 Mapper
+├─ mapper           MyBatis 数据访问层
+├─ entity           数据库实体对象
+├─ dto              前端请求参数对象
+├─ vo               返回给前端的视图对象
+├─ result           统一响应、分页结果、错误码
+├─ config           WebMvc、Knife4j、Redis、OSS、WebSocket 配置
+├─ interceptor      JWT 登录拦截器
+├─ exception        全局异常处理
+├─ properties       配置属性映射
+├─ task             定时任务
+└─ utils            JWT、日期、文件上传、微信支付等工具</code></pre>
+
+      <h3>3.3 三类对象怎么理解</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>作用</th>
+            <th>第一阶段是否必须</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>entity</code></td>
+            <td>和数据库表对应的实体对象，例如 <code>Dish</code> 对应 <code>dish</code> 表。</td>
+            <td>可以先用 <code>pojo</code> 包代替。</td>
+          </tr>
+          <tr>
+            <td><code>dto</code></td>
+            <td>接收前端请求参数，例如新增菜品时的 <code>DishDTO</code>。</td>
+            <td>可以先不用，直接用实体类接收。</td>
+          </tr>
+          <tr>
+            <td><code>vo</code></td>
+            <td>返回给前端的展示对象，例如订单详情需要订单主表加订单明细。</td>
+            <td>可以后续再拆，第一阶段直接返回实体或 Map 也可以。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>3.4 请求链路</h3>
+      <pre><code>Browser / Mini Program
+  -> Axios / Request
+  -> Controller
+  -> Service
+  -> Mapper
+  -> MySQL
+  -> Result&lt;T&gt;
+  -> Frontend UI</code></pre>
+
+      <h3>3.5 推荐包名</h3>
+      <p>建议使用 <code>com.sky</code> 作为根包，后续所有代码按模块分层。例如：<code>com.sky.controller.admin</code>、<code>com.sky.controller.user</code>、<code>com.sky.service.impl</code>。</p>
+    </section>
+
+    <section id="tech-stack">
+      <h2>4. 技术栈建议</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>类型</th>
+            <th>技术</th>
+            <th>用途</th>
+            <th>学习阶段</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>基础框架</td>
+            <td>Spring Boot 3.x</td>
+            <td>Web API、依赖注入、配置管理。</td>
+            <td>第一阶段</td>
+          </tr>
+          <tr>
+            <td>数据访问</td>
+            <td>MyBatis / MyBatis-Plus</td>
+            <td>操作 MySQL，练习 SQL 与动态查询。</td>
+            <td>第一阶段</td>
+          </tr>
+          <tr>
+            <td>数据库</td>
+            <td>MySQL 8</td>
+            <td>存储员工、菜品、订单、地址、购物车等数据。</td>
+            <td>第一阶段</td>
+          </tr>
+          <tr>
+            <td>接口文档</td>
+            <td>Knife4j / springdoc-openapi</td>
+            <td>自动生成接口调试文档。</td>
+            <td>第一阶段</td>
+          </tr>
+          <tr>
+            <td>认证</td>
+            <td>JWT</td>
+            <td>管理端和用户端登录态。</td>
+            <td>第一阶段</td>
+          </tr>
+          <tr>
+            <td>缓存</td>
+            <td>Redis + Spring Cache</td>
+            <td>缓存菜品、套餐、营业状态，提升查询性能。</td>
+            <td>后续增强</td>
+          </tr>
+          <tr>
+            <td>文件存储</td>
+            <td>本地存储 / 阿里云 OSS</td>
+            <td>上传菜品、套餐图片。</td>
+            <td>第一阶段先本地，OSS 后续增强</td>
+          </tr>
+          <tr>
+            <td>消息通知</td>
+            <td>WebSocket</td>
+            <td>新订单提醒、用户催单提醒。</td>
+            <td>后续增强</td>
+          </tr>
+          <tr>
+            <td>支付</td>
+            <td>微信支付模拟 / 微信支付正式接口</td>
+            <td>订单支付、支付回调。</td>
+            <td>后续增强</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="dependency-config">
+      <h2>5. pom.xml 依赖与配置</h2>
+      <p>下面这份依赖按“第一阶段先能跑起来”来设计，包含 Spring Boot Web、MyBatis、MySQL 驱动、Lombok、分页、JWT、接口文档和测试。Redis、WebSocket、Excel、OSS 都先不加，等学到以后再接入。</p>
+
+      <h3>5.1 推荐 pom.xml</h3>
+      <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;3.2.5&lt;/version&gt;
+    &lt;relativePath/&gt;
+  &lt;/parent&gt;
+
+  &lt;groupId&gt;com.sky&lt;/groupId&gt;
+  &lt;artifactId&gt;sky-takeout&lt;/artifactId&gt;
+  &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+  &lt;name&gt;sky-takeout&lt;/name&gt;
+
+  &lt;properties&gt;
+    &lt;java.version&gt;17&lt;/java.version&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+    &lt;!-- Spring MVC / REST 接口 --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- 参数校验：@NotNull、@NotBlank、@Valid --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- MyBatis --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.mybatis.spring.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;mybatis-spring-boot-starter&lt;/artifactId&gt;
+      &lt;version&gt;3.0.3&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- MySQL 驱动。驱动类：com.mysql.cj.jdbc.Driver --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+      &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+      &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Lombok：减少 getter/setter/构造方法代码 --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+      &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+      &lt;optional&gt;true&lt;/optional&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- PageHelper：分页查询 --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.github.pagehelper&lt;/groupId&gt;
+      &lt;artifactId&gt;pagehelper-spring-boot-starter&lt;/artifactId&gt;
+      &lt;version&gt;2.1.0&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- JWT：登录令牌 --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+      &lt;artifactId&gt;jjwt-api&lt;/artifactId&gt;
+      &lt;version&gt;0.11.5&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+      &lt;artifactId&gt;jjwt-impl&lt;/artifactId&gt;
+      &lt;version&gt;0.11.5&lt;/version&gt;
+      &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+      &lt;artifactId&gt;jjwt-jackson&lt;/artifactId&gt;
+      &lt;version&gt;0.11.5&lt;/version&gt;
+      &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Knife4j：接口文档和在线调试 --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.github.xiaoymin&lt;/groupId&gt;
+      &lt;artifactId&gt;knife4j-openapi3-jakarta-spring-boot-starter&lt;/artifactId&gt;
+      &lt;version&gt;4.5.0&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- 测试 --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre>
+
+      <h3>5.2 第一阶段需要配置的驱动和基础配置</h3>
+      <p>第一阶段只需要配置 MySQL 数据库连接、MyBatis、文件上传大小、JWT 密钥即可。MySQL 驱动类固定写 <code>com.mysql.cj.jdbc.Driver</code>。</p>
+      <pre><code>server:
+  port: 8080
+
+spring:
+  application:
+    name: sky-takeout
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/sky_takeout?useUnicode=true&amp;characterEncoding=utf-8&amp;serverTimezone=Asia/Shanghai&amp;useSSL=false
+    username: root
+    password: 123456
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.sky.pojo
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+
+sky:
+  jwt:
+    admin-secret-key: sky-admin-secret-key
+    admin-ttl: 7200000
+    admin-token-name: Authorization
+    user-secret-key: sky-user-secret-key
+    user-ttl: 7200000
+    user-token-name: Authorization
+  upload:
+    path: D:/sky-takeout/upload/
+    access-url-prefix: http://localhost:8080/images/</code></pre>
+
+      <h3>5.3 MySQL 建库与连接检查</h3>
+      <pre><code>create database sky_takeout
+  default character set utf8mb4
+  collate utf8mb4_general_ci;</code></pre>
+      <table>
+        <thead>
+          <tr>
+            <th>检查项</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>数据库名</td>
+            <td><code>sky_takeout</code>，要和 <code>application.yml</code> 的 JDBC URL 保持一致。</td>
+          </tr>
+          <tr>
+            <td>用户名密码</td>
+            <td>本地常用 <code>root / 123456</code>，如果你的 MySQL 密码不同，要同步修改。</td>
+          </tr>
+          <tr>
+            <td>驱动类</td>
+            <td><code>com.mysql.cj.jdbc.Driver</code>，这是 MySQL Connector/J 8 常用驱动类。</td>
+          </tr>
+          <tr>
+            <td>时区</td>
+            <td>建议加 <code>serverTimezone=Asia/Shanghai</code>，避免时间字段相差 8 小时。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>5.4 后续学习后再添加的依赖</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>能力</th>
+            <th>依赖</th>
+            <th>什么时候加</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Redis 缓存</td>
+            <td><code>spring-boot-starter-data-redis</code></td>
+            <td>学完 Redis 后，再缓存菜品、套餐、营业状态。</td>
+          </tr>
+          <tr>
+            <td>WebSocket</td>
+            <td><code>spring-boot-starter-websocket</code></td>
+            <td>学到实时通信后，再做新订单提醒、催单提醒。</td>
+          </tr>
+          <tr>
+            <td>Excel 导出</td>
+            <td><code>poi-ooxml</code> 或 EasyExcel</td>
+            <td>学到文件导出后，再做运营数据导出。</td>
+          </tr>
+          <tr>
+            <td>阿里云 OSS</td>
+            <td><code>aliyun-sdk-oss</code></td>
+            <td>先用本地上传，后续再替换成云存储。</td>
+          </tr>
+          <tr>
+            <td>微信支付</td>
+            <td>微信支付官方 SDK 或 HTTP 工具</td>
+            <td>先做模拟支付，后续再接正式支付。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api-standard">
+      <h2>6. 接口规范</h2>
+
+      <h3>6.1 基础规则</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>后端地址</th>
+            <td><code>http://localhost:8080</code></td>
+          </tr>
+          <tr>
+            <th>管理端前缀</th>
+            <td><code>/admin</code></td>
+          </tr>
+          <tr>
+            <th>用户端前缀</th>
+            <td><code>/user</code></td>
+          </tr>
+          <tr>
+            <th>请求格式</th>
+            <td>JSON：<code>Content-Type: application/json</code>；文件上传使用 <code>multipart/form-data</code>。</td>
+          </tr>
+          <tr>
+            <th>登录令牌</th>
+            <td>统一放在请求头：<code>Authorization: Bearer &lt;token&gt;</code>。若想贴近课程，也可使用 <code>token: &lt;token&gt;</code>。</td>
+          </tr>
+          <tr>
+            <th>时间格式</th>
+            <td>日期：<code>yyyy-MM-dd</code>；日期时间：<code>yyyy-MM-dd HH:mm:ss</code>。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.2 RESTful 命名规则</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>HTTP 方法</th>
+            <th>语义</th>
+            <th>示例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td>查询资源，参数放 query string。</td>
+            <td><code>GET /admin/employees?page=1&amp;pageSize=10</code></td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td>创建资源。</td>
+            <td><code>POST /admin/employees</code></td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td>整体替换或保存一个确定资源。</td>
+            <td><code>PUT /admin/employees/{id}</code></td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td>局部修改资源，例如只修改状态。</td>
+            <td><code>PATCH /admin/employees/{id}/status</code></td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td>删除资源。</td>
+            <td><code>DELETE /admin/employees/{id}</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <strong>命名约定：</strong>路径尽量只使用名词和复数资源名，例如 <code>/employees</code>、<code>/orders</code>、<code>/cart-items</code>。不要使用 <code>/add</code>、<code>/delete</code>、<code>/submit</code>、<code>/conditionSearch</code> 这类动词路径。
+      </div>
+
+      <h3>6.3 统一响应结构</h3>
+      <pre><code>{
+  "code": 1,
+  "msg": "success",
+  "data": {}
+}</code></pre>
+
+      <table>
+        <thead>
+          <tr>
+            <th>字段</th>
+            <th>类型</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>code</code></td>
+            <td>number</td>
+            <td><code>1</code> 表示成功，<code>0</code> 表示失败。</td>
+          </tr>
+          <tr>
+            <td><code>msg</code></td>
+            <td>string</td>
+            <td>提示信息。成功默认 <code>success</code>。</td>
+          </tr>
+          <tr>
+            <td><code>data</code></td>
+            <td>any</td>
+            <td>业务数据。无数据时可为 <code>null</code>。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.4 分页响应结构</h3>
+      <pre><code>{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "total": 126,
+    "records": []
+  }
+}</code></pre>
+
+      <h3>6.5 常用状态枚举</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>枚举</th>
+            <th>值</th>
+            <th>含义</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>员工状态</td>
+            <td><code>0</code> 禁用，<code>1</code> 启用</td>
+            <td>禁用后不可登录管理端。</td>
+          </tr>
+          <tr>
+            <td>菜品/套餐售卖状态</td>
+            <td><code>0</code> 停售，<code>1</code> 起售</td>
+            <td>用户端只展示起售内容。</td>
+          </tr>
+          <tr>
+            <td>分类类型</td>
+            <td><code>1</code> 菜品分类，<code>2</code> 套餐分类</td>
+            <td>用于区分分类归属。</td>
+          </tr>
+          <tr>
+            <td>订单状态</td>
+            <td><code>1</code> 待付款，<code>2</code> 待接单，<code>3</code> 已接单，<code>4</code> 派送中，<code>5</code> 已完成，<code>6</code> 已取消</td>
+            <td>订单主流程状态机。</td>
+          </tr>
+          <tr>
+            <td>支付状态</td>
+            <td><code>0</code> 未支付，<code>1</code> 已支付，<code>2</code> 退款</td>
+            <td>支付和退款流程使用。</td>
+          </tr>
+          <tr>
+            <td>营业状态</td>
+            <td><code>0</code> 打烊，<code>1</code> 营业中</td>
+            <td>打烊时用户端不能提交新订单。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="domain-model">
+      <h2>7. 核心数据模型</h2>
+      <p>以下是建议表结构方向，字段可根据学习进度逐步补齐。</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>表名</th>
+            <th>说明</th>
+            <th>关键字段</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>emp</code></td>
+            <td>员工表</td>
+            <td><code>id</code>、<code>username</code>、<code>password</code>、<code>name</code>、<code>phone</code>、<code>gender</code>、<code>id_number</code>、<code>status</code>、<code>create_time</code>、<code>update_time</code>、<code>image</code></td>
+          </tr>
+          <tr>
+            <td><code>category</code></td>
+            <td>分类表</td>
+            <td><code>id</code>、<code>type</code>、<code>name</code>、<code>sort</code>、<code>status</code></td>
+          </tr>
+          <tr>
+            <td><code>dish</code></td>
+            <td>菜品表</td>
+            <td><code>id</code>、<code>name</code>、<code>category_id</code>、<code>price</code>、<code>image</code>、<code>description</code>、<code>status</code></td>
+          </tr>
+          <tr>
+            <td><code>dish_flavor</code></td>
+            <td>菜品口味表</td>
+            <td><code>id</code>、<code>dish_id</code>、<code>name</code>、<code>value</code></td>
+          </tr>
+          <tr>
+            <td><code>setmeal</code></td>
+            <td>套餐表</td>
+            <td><code>id</code>、<code>category_id</code>、<code>name</code>、<code>price</code>、<code>image</code>、<code>description</code>、<code>status</code></td>
+          </tr>
+          <tr>
+            <td><code>setmeal_dish</code></td>
+            <td>套餐菜品关系表</td>
+            <td><code>id</code>、<code>setmeal_id</code>、<code>dish_id</code>、<code>name</code>、<code>price</code>、<code>copies</code></td>
+          </tr>
+          <tr>
+            <td><code>user</code></td>
+            <td>用户表</td>
+            <td><code>id</code>、<code>openid</code>、<code>name</code>、<code>phone</code>、<code>avatar</code></td>
+          </tr>
+          <tr>
+            <td><code>address_book</code></td>
+            <td>地址簿表</td>
+            <td><code>id</code>、<code>user_id</code>、<code>consignee</code>、<code>sex</code>、<code>phone</code>、<code>detail</code>、<code>is_default</code></td>
+          </tr>
+          <tr>
+            <td><code>shopping_cart</code></td>
+            <td>购物车表</td>
+            <td><code>id</code>、<code>user_id</code>、<code>dish_id</code>、<code>setmeal_id</code>、<code>dish_flavor</code>、<code>number</code>、<code>amount</code></td>
+          </tr>
+          <tr>
+            <td><code>orders</code></td>
+            <td>订单表</td>
+            <td><code>id</code>、<code>number</code>、<code>status</code>、<code>user_id</code>、<code>address_book_id</code>、<code>amount</code>、<code>pay_status</code>、<code>order_time</code></td>
+          </tr>
+          <tr>
+            <td><code>order_detail</code></td>
+            <td>订单明细表</td>
+            <td><code>id</code>、<code>order_id</code>、<code>dish_id</code>、<code>setmeal_id</code>、<code>name</code>、<code>number</code>、<code>amount</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="admin-api">
+      <h2>8. 管理端接口</h2>
+      <p>管理端接口统一以 <code>/admin</code> 开头。接口采用严格 RESTful 风格：路径使用复数名词表示资源，动作通过 HTTP 方法表达。除创建登录令牌外，均需要携带管理端 JWT。</p>
+
+      <h3>8.1 管理端认证</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/admin/tokens</code></td>
+            <td>创建登录令牌。员工登录成功后返回员工信息和 JWT。</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/admin/tokens/current</code></td>
+            <td>删除当前登录令牌。员工退出登录。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>登录请求</h4>
+      <pre><code>{
+  "username": "admin",
+  "password": "123456"
+}</code></pre>
+      <h4>登录响应</h4>
+      <pre><code>{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "id": 1,
+    "userName": "admin",
+    "name": "管理员",
+    "token": "eyJhbGciOi..."
+  }
+}</code></pre>
+
+      <h3>8.2 员工管理</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/employees</code></td>
+            <td><code>id?</code>、<code>name?</code>、<code>idNumber?</code>、<code>page</code>、<code>pageSize</code></td>
+            <td>员工分页查询，可按员工 ID、姓名、身份证号筛选。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/admin/employees</code></td>
+            <td>JSON body</td>
+            <td>新增员工，默认密码可设为 <code>123456</code>。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/employees/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>根据 ID 查询员工。</td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/admin/employees/{id}</code></td>
+            <td>路径参数 <code>id</code>，JSON body</td>
+            <td>修改员工信息。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/employees/{id}/status</code></td>
+            <td>路径参数 <code>id</code>，JSON body：<code>{"status":1}</code></td>
+            <td>启用或禁用员工。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>新增/修改员工请求</h4>
+      <pre><code>{
+  "id": 1,
+  "username": "zhangsan",
+  "password": "123456",
+  "name": "张三",
+  "phone": "13800138000",
+  "gender": 1,
+  "idNumber": "110101199001011234",
+  "image": "http://localhost:8080/images/employee.png",
+  "status": 1
+}</code></pre>
+      <div class="note">员工字段按当前 <code>emp</code> 表保持一致：数据库字段 <code>id_number</code> 在前端/API JSON 中使用 <code>idNumber</code>。</div>
+
+      <h3>8.3 分类管理</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/categories</code></td>
+            <td><code>name?</code>、<code>type?</code>、<code>page</code>、<code>pageSize</code></td>
+            <td>分类分页查询。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/categories</code></td>
+            <td><code>type?</code></td>
+            <td>按类型查询分类列表，新增菜品/套餐时使用。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/admin/categories</code></td>
+            <td>JSON body</td>
+            <td>新增分类。</td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/admin/categories/{id}</code></td>
+            <td>路径参数 <code>id</code>，JSON body</td>
+            <td>修改分类。</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/admin/categories/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>删除分类。有菜品或套餐关联时应禁止删除。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/categories/{id}/status</code></td>
+            <td>路径参数 <code>id</code>，JSON body：<code>{"status":1}</code></td>
+            <td>启用或禁用分类。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>8.4 菜品管理</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/dishes</code></td>
+            <td><code>name?</code>、<code>categoryId?</code>、<code>status?</code>、<code>page</code>、<code>pageSize</code></td>
+            <td>菜品分页查询。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/dishes</code></td>
+            <td><code>categoryId?</code></td>
+            <td>根据分类查询菜品列表，套餐搭配时使用。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/admin/dishes</code></td>
+            <td>JSON body</td>
+            <td>新增菜品，同时保存口味数据。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/dishes/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>查询菜品详情，包含口味列表。</td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/admin/dishes/{id}</code></td>
+            <td>路径参数 <code>id</code>，JSON body</td>
+            <td>修改菜品，同时重建口味数据。</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/admin/dishes</code></td>
+            <td><code>ids=1,2,3</code></td>
+            <td>批量删除菜品。已起售或被套餐关联时应禁止删除。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/dishes/{id}/status</code></td>
+            <td>路径参数 <code>id</code>，JSON body：<code>{"status":1}</code></td>
+            <td>菜品起售或停售。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>新增/修改菜品请求</h4>
+      <pre><code>{
+  "id": 100,
+  "name": "宫保鸡丁",
+  "categoryId": 11,
+  "price": 28.00,
+  "image": "https://example.com/dish.png",
+  "description": "经典川味菜品",
+  "status": 1,
+  "flavors": [
+    {
+      "name": "辣度",
+      "value": "[\"不辣\",\"微辣\",\"中辣\"]"
+    }
+  ]
+}</code></pre>
+
+      <h3>8.5 套餐管理</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/setmeals</code></td>
+            <td><code>name?</code>、<code>categoryId?</code>、<code>status?</code>、<code>page</code>、<code>pageSize</code></td>
+            <td>套餐分页查询。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/admin/setmeals</code></td>
+            <td>JSON body</td>
+            <td>新增套餐，同时保存套餐菜品关系。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/setmeals/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>查询套餐详情。</td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/admin/setmeals/{id}</code></td>
+            <td>路径参数 <code>id</code>，JSON body</td>
+            <td>修改套餐。</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/admin/setmeals</code></td>
+            <td><code>ids=1,2,3</code></td>
+            <td>批量删除套餐。已起售时应禁止删除。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/setmeals/{id}/status</code></td>
+            <td>路径参数 <code>id</code>，JSON body：<code>{"status":1}</code></td>
+            <td>套餐起售或停售。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>新增/修改套餐请求</h4>
+      <pre><code>{
+  "id": 200,
+  "categoryId": 22,
+  "name": "双人工作餐",
+  "price": 58.00,
+  "image": "https://example.com/setmeal.png",
+  "description": "两荤一素一汤",
+  "status": 1,
+  "setmealDishes": [
+    {
+      "dishId": 100,
+      "name": "宫保鸡丁",
+      "price": 28.00,
+      "copies": 1
+    }
+  ]
+}</code></pre>
+
+      <h3>8.6 文件上传</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/admin/files</code></td>
+            <td><code>file</code></td>
+            <td>上传图片，返回可访问 URL。</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "code": 1,
+  "msg": "success",
+  "data": "https://example.com/images/abc.png"
+}</code></pre>
+
+      <h3>8.7 店铺营业状态</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/admin/shop-status</code></td>
+            <td>JSON body：<code>{"status":1}</code></td>
+            <td>设置营业状态。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/shop-status</code></td>
+            <td>无</td>
+            <td>查询营业状态。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>8.8 订单管理</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/orders</code></td>
+            <td><code>number?</code>、<code>phone?</code>、<code>status?</code>、<code>beginTime?</code>、<code>endTime?</code>、<code>page</code>、<code>pageSize</code></td>
+            <td>订单条件分页查询。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/orders/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>查询订单详情和订单明细。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/orders/{id}/status</code></td>
+            <td><code>{"status": 3}</code></td>
+            <td>商家接单：待接单 -> 已接单。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/orders/{id}/status</code></td>
+            <td><code>{"status": 6, "reason": "已打烊"}</code></td>
+            <td>拒单：待接单 -> 已取消。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/orders/{id}/status</code></td>
+            <td><code>{"status": 6, "reason": "用户取消"}</code></td>
+            <td>管理端取消订单。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/orders/{id}/status</code></td>
+            <td><code>{"status": 4}</code></td>
+            <td>派送订单：已接单 -> 派送中。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/admin/orders/{id}/status</code></td>
+            <td><code>{"status": 5}</code></td>
+            <td>完成订单：派送中 -> 已完成。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/orders/statistics</code></td>
+            <td>无</td>
+            <td>查询待接单、待派送、已完成等数量。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>8.9 数据统计</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/reports/turnover</code></td>
+            <td><code>begin</code>、<code>end</code></td>
+            <td>营业额统计。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/reports/users</code></td>
+            <td><code>begin</code>、<code>end</code></td>
+            <td>用户增长统计。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/reports/orders</code></td>
+            <td><code>begin</code>、<code>end</code></td>
+            <td>订单数量和有效订单统计。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/reports/sales-rankings</code></td>
+            <td><code>begin</code>、<code>end</code></td>
+            <td>销量前 10 商品。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/admin/report-files</code></td>
+            <td><code>begin?</code>、<code>end?</code></td>
+            <td>导出运营数据 Excel。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="user-api">
+      <h2>9. 用户端接口</h2>
+      <p>用户端接口统一以 <code>/user</code> 开头。接口采用 RESTful 风格：路径表示资源，HTTP 方法表示操作。除创建登录令牌、查询营业状态、查询分类/菜品/套餐外，通常需要携带用户端 JWT。</p>
+
+      <h3>9.1 用户认证</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/tokens</code></td>
+            <td><code>{"code": "微信临时登录码"}</code></td>
+            <td>微信登录。复现初期可用模拟 code 登录。</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "id": 10,
+    "openid": "mock-openid",
+    "token": "eyJhbGciOi..."
+  }
+}</code></pre>
+
+      <h3>9.2 店铺、分类、菜品、套餐</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/shop-status</code></td>
+            <td>无</td>
+            <td>查询店铺营业状态。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/categories</code></td>
+            <td><code>type?</code></td>
+            <td>查询启用分类。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/dishes</code></td>
+            <td><code>categoryId</code></td>
+            <td>根据分类查询起售菜品，包含口味。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/setmeals</code></td>
+            <td><code>categoryId</code></td>
+            <td>根据分类查询起售套餐。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/setmeals/{id}/dishes</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>查询套餐内菜品明细。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>9.3 购物车</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/cart-items</code></td>
+            <td>JSON body</td>
+            <td>添加菜品或套餐到购物车。已存在则数量加 1。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/user/cart-items/{id}/quantity</code></td>
+            <td>路径参数 <code>id</code>，JSON body：<code>{"number":2}</code></td>
+            <td>修改购物车项数量。数量为 0 时删除。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/cart-items</code></td>
+            <td>无</td>
+            <td>查询当前用户购物车。</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/user/cart-items</code></td>
+            <td>无</td>
+            <td>清空当前用户购物车。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>添加购物车请求</h4>
+      <pre><code>{
+  "dishId": 100,
+  "setmealId": null,
+  "dishFlavor": "微辣"
+}</code></pre>
+
+      <h3>9.4 地址簿</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/addresses</code></td>
+            <td>无</td>
+            <td>查询当前用户地址列表。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/addresses</code></td>
+            <td>JSON body</td>
+            <td>新增地址。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/addresses/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>查询地址详情。</td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/user/addresses/{id}</code></td>
+            <td>路径参数 <code>id</code>，JSON body</td>
+            <td>修改地址。</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/user/addresses/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>删除地址。</td>
+          </tr>
+          <tr>
+            <td><span class="method put">PUT</span></td>
+            <td><code>/user/default-address</code></td>
+            <td><code>{"addressId": 1}</code></td>
+            <td>设置默认地址。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/default-address</code></td>
+            <td>无</td>
+            <td>查询默认地址。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>地址请求</h4>
+      <pre><code>{
+  "consignee": "李四",
+  "sex": "1",
+  "phone": "13900139000",
+  "provinceCode": "110000",
+  "provinceName": "北京市",
+  "cityCode": "110100",
+  "cityName": "北京市",
+  "districtCode": "110101",
+  "districtName": "东城区",
+  "detail": "幸福路 100 号",
+  "label": "公司"
+}</code></pre>
+
+      <h3>9.5 订单</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径</th>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/orders</code></td>
+            <td>JSON body</td>
+            <td>提交订单。校验营业状态、购物车、地址后生成订单和明细。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/orders/{id}/payments</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>创建订单支付记录。初期可做模拟支付：直接改为已支付、待接单。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/orders</code></td>
+            <td><code>status?</code>、<code>page</code>、<code>pageSize</code></td>
+            <td>用户订单分页查询。</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/user/orders/{id}</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>查询订单详情。</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/user/orders/{id}/status</code></td>
+            <td>路径参数 <code>id</code>，JSON body：<code>{"status":6}</code></td>
+            <td>用户取消订单。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/cart-items/batches</code></td>
+            <td><code>{"sourceOrderId": 1}</code></td>
+            <td>批量创建购物车项，实现“再来一单”。</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/user/orders/{id}/reminders</code></td>
+            <td>路径参数 <code>id</code></td>
+            <td>创建催单提醒，通过 WebSocket 通知管理端。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>提交订单请求</h4>
+      <pre><code>{
+  "addressId": 1,
+  "payMethod": 1,
+  "remark": "不要香菜",
+  "estimatedDeliveryTime": "2026-05-19 12:30:00",
+  "deliveryStatus": 1,
+  "tablewareNumber": 2,
+  "tablewareStatus": 1,
+  "packAmount": 2,
+  "amount": 60.00
+}</code></pre>
+    </section>
+
+    <section id="realtime-api">
+      <h2>10. WebSocket 与订单通知</h2>
+      <p>WebSocket 用于管理端实时接收新订单和用户催单通知。它不是第一阶段必须内容，可以先完成普通 HTTP 订单流，等你学完 WebSocket 后再接入。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>连接地址</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ws://localhost:8080/ws/{clientId}</code></td>
+            <td>管理端登录后建立连接，<code>clientId</code> 可使用员工 ID。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>消息格式</h3>
+      <pre><code>{
+  "type": 1,
+  "orderId": 123,
+  "content": "您有新的订单"
+}</code></pre>
+      <table>
+        <thead>
+          <tr>
+            <th>type</th>
+            <th>含义</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>1</code></td>
+            <td>新订单提醒。</td>
+          </tr>
+          <tr>
+            <td><code>2</code></td>
+            <td>用户催单提醒。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="tasks">
+      <h2>11. 定时任务与统计</h2>
+      <div class="note warning">
+        <strong>第一阶段可以不写定时任务。</strong>超时未支付自动取消、自动完成订单这些功能，都可以先用手动接口或管理端操作代替。等学完 Spring Task 或 Quartz 后，再回来补这个模块。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>任务</th>
+            <th>建议频率</th>
+            <th>处理逻辑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>取消超时未支付订单</td>
+            <td>每分钟</td>
+            <td>将下单超过 15 分钟仍未支付的订单改为已取消。</td>
+          </tr>
+          <tr>
+            <td>自动完成订单</td>
+            <td>每天凌晨</td>
+            <td>将派送中且超过预计送达时间的订单改为已完成，可作为练习。</td>
+          </tr>
+          <tr>
+            <td>统计报表</td>
+            <td>按请求实时查询</td>
+            <td>初期直接 SQL 聚合，后续可做每日汇总表。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="security">
+      <h2>12. 权限、安全与异常</h2>
+      <h3>12.1 鉴权规则</h3>
+      <ul>
+        <li>管理端登录接口、用户登录接口、静态资源、接口文档不拦截。</li>
+        <li>其他接口统一通过 JWT 拦截器校验。</li>
+        <li>管理端和用户端使用不同密钥或不同 claims，例如 <code>empId</code> 与 <code>userId</code>。</li>
+        <li>后端从 JWT 中解析当前登录用户 ID，新增或修改数据时写入 <code>createUser</code>、<code>updateUser</code>。</li>
+      </ul>
+
+      <h3>12.2 常见异常</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>场景</th>
+            <th>建议返回</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>未登录或 token 失效</td>
+            <td><code>{"code":0,"msg":"请先登录"}</code></td>
+          </tr>
+          <tr>
+            <td>用户名或密码错误</td>
+            <td><code>{"code":0,"msg":"用户名或密码错误"}</code></td>
+          </tr>
+          <tr>
+            <td>账号被禁用</td>
+            <td><code>{"code":0,"msg":"账号已被禁用"}</code></td>
+          </tr>
+          <tr>
+            <td>分类被菜品或套餐关联</td>
+            <td><code>{"code":0,"msg":"当前分类关联了菜品或套餐，不能删除"}</code></td>
+          </tr>
+          <tr>
+            <td>店铺打烊</td>
+            <td><code>{"code":0,"msg":"店铺已打烊"}</code></td>
+          </tr>
+          <tr>
+            <td>购物车为空</td>
+            <td><code>{"code":0,"msg":"购物车为空，不能下单"}</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="milestones">
+      <h2>13. 初学者实现路线</h2>
+      <div class="note">
+        <strong>建议节奏：</strong>先跑通基础 CRUD 和下单主流程，再接入缓存、支付、WebSocket、定时任务等增强能力。这样每一步都有可验证的成果。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>阶段</th>
+            <th>目标</th>
+            <th>完成标志</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>阶段 1</td>
+            <td>项目搭建、统一响应、全局异常、JWT 登录、员工管理。</td>
+            <td>管理端可登录，员工列表可分页。</td>
+          </tr>
+          <tr>
+            <td>阶段 2</td>
+            <td>分类、菜品、套餐、文件上传。</td>
+            <td>管理端可以维护商品，用户端可以浏览菜单。</td>
+          </tr>
+          <tr>
+            <td>阶段 3</td>
+            <td>用户登录、地址簿、购物车、下单、模拟支付。</td>
+            <td>用户端可以完整提交订单。</td>
+          </tr>
+          <tr>
+            <td>阶段 4</td>
+            <td>订单管理、营业状态、订单统计。</td>
+            <td>管理端可以处理订单并查看关键数据。</td>
+          </tr>
+          <tr>
+            <td>阶段 5</td>
+            <td>Redis 缓存、WebSocket、定时任务、Excel 导出。</td>
+            <td>项目具备较完整的企业级实践点。</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note warning">
+        <strong>复现建议：</strong>支付和微信登录初期可以先做模拟实现，等主流程稳定后再接正式平台能力。这样对初学阶段更友好。
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.amu.amutakeout.Mapper.CategoryMapper">
+    <insert id="insert">
+        insert into category(name,type,sort,status,create_time,update_time) values (#{name},#{type},#{sort},#{status},#{createTime},#{updateTime})
+    </insert>
+    <update id="updateById"></update>
+    <update id="update">
+        update category set name = #{name},type = #{type},sort = #{sort},update_time=#{updateTime} where id=#{id}
+
+    </update>
+    <update id="updateStatus">
+        update category set status=#{status},update_time= now() where id= #{id}
+    </update>
+    <delete id="deleteById">
+        delete from category where id=#{id}
+        where;
+    </delete>
+    <select id="pageQuery" resultType="com.amu.amutakeout.pojo.Category">
+        select *
+        from category
+        <where>
+            <if test="name != null and name != ''">
+                name like concat('%', #{name}, '%')
+            </if>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+        </where>
+        order by sort asc, update_time desc
+    </select>
+    <select id="queryType" resultType="com.amu.amutakeout.pojo.Category">
+        select * from category where  status = 1 <if test="type != null">and type = #{type}</if> order by sort asc, update_time desc
+    </select>
+</mapper>

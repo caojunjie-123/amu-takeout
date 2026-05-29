@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>苍穹外卖复现项目 - 前端设计方案</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --brand: #1f6feb;
+      --brand-soft: #e8f1ff;
+      --green: #159947;
+      --orange: #d97706;
+      --red: #dc2626;
+      --ink: #0f243f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 40px 24px;
+    }
+
+    header .inner,
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      line-height: 1.25;
+      margin: 0 0 14px;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin-top: 34px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+      font-size: 24px;
+    }
+
+    h3 {
+      margin-top: 24px;
+      font-size: 19px;
+    }
+
+    h4 {
+      margin-top: 18px;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 8px 0 14px;
+    }
+
+    main {
+      padding: 28px 24px 60px;
+    }
+
+    section,
+    .block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    .meta {
+      color: #d9e7ff;
+      max-width: 850px;
+    }
+
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      padding: 0;
+      margin: 14px 0 0;
+      list-style: none;
+    }
+
+    .toc a {
+      display: block;
+      padding: 10px 12px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      overflow-wrap: anywhere;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f4f8;
+      font-weight: 700;
+    }
+
+    code,
+    pre {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+    }
+
+    code {
+      color: #10243e;
+      background: #eef3f8;
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+
+    pre {
+      margin: 12px 0 18px;
+      padding: 14px;
+      overflow-x: auto;
+      color: #d6e4ff;
+      background: #0b1628;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 3px 5px 3px 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef3f8;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .note {
+      border-left: 4px solid var(--brand);
+      background: #f4f8ff;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .flow div {
+      min-height: 64px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfdff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      header {
+        padding: 28px 18px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      main {
+        padding: 20px 14px 42px;
+      }
+
+      section,
+      .block {
+        padding: 16px;
+      }
+
+      th,
+      td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>苍穹外卖复现项目 - 前端设计方案</h1>
+      <p class="meta">本文档用于确认前端范围、技术选型、页面结构、组件设计、接口联调方式和实现节奏。确认后再开始编写前端代码。</p>
+      <p class="small">版本：v1.0 ｜ 文档状态：评审稿 ｜ 建议前端端口：<code>5173</code> ｜ 后端默认地址：<code>http://localhost:8080</code></p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2 id="toc">目录</h2>
+      <ul class="toc">
+        <li><a href="#goal">1. 前端建设目标</a></li>
+        <li><a href="#scope">2. 前端范围</a></li>
+        <li><a href="#stack">3. 技术选型</a></li>
+        <li><a href="#structure">4. 项目结构</a></li>
+        <li><a href="#visual">5. 视觉与交互原则</a></li>
+        <li><a href="#admin-pages">6. 管理端页面设计</a></li>
+        <li><a href="#user-pages">7. 用户端页面设计</a></li>
+        <li><a href="#components">8. 公共组件</a></li>
+        <li><a href="#api">9. 接口封装方案</a></li>
+        <li><a href="#state">10. 状态管理</a></li>
+        <li><a href="#routes">11. 路由设计</a></li>
+        <li><a href="#milestones">12. 实现计划</a></li>
+      </ul>
+    </section>
+
+    <section id="goal">
+      <h2>1. 前端建设目标</h2>
+      <p>前端会做成一个适合学习和联调的复现版：管理端使用桌面 Web 后台，用户端使用移动端 H5 模拟小程序点餐体验。这样你可以用同一个前端项目同时验证管理端接口和用户端接口，不需要一开始就接真实微信小程序。</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>管理端 Web</h3>
+          <p>以表格、表单、弹窗、筛选器为主，重点服务后端 CRUD 和订单处理。</p>
+        </div>
+        <div class="card">
+          <h3>用户端 H5</h3>
+          <p>以移动端点餐流程为主，模拟微信登录、浏览菜单、购物车、下单、订单查询。</p>
+        </div>
+        <div class="card">
+          <h3>联调友好</h3>
+          <p>接口路径、请求参数、token 存储、错误提示都清晰封装，方便你边写后端边验证。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="scope">
+      <h2>2. 前端范围</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>模块</th>
+            <th>包含页面</th>
+            <th>是否首版实现</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>管理端登录</td>
+            <td>员工登录页、退出登录。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>管理端首页</td>
+            <td>工作台、营业状态、新订单提示、快捷入口。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>员工管理</td>
+            <td>员工列表、新增员工、编辑员工、启用禁用。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>分类管理</td>
+            <td>分类列表、新增分类、编辑分类、启用禁用、删除。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>菜品管理</td>
+            <td>菜品列表、新增菜品、编辑菜品、口味维护、上传图片。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>套餐管理</td>
+            <td>套餐列表、新增套餐、编辑套餐、选择菜品、上传图片。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>订单管理</td>
+            <td>订单列表、订单详情、接单、拒单、派送、完成、取消。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>数据统计</td>
+            <td>营业额、订单、用户、销量排行、导出按钮。</td>
+            <td>第二批</td>
+          </tr>
+          <tr>
+            <td>用户端点餐</td>
+            <td>首页、菜单、购物车、确认订单、地址、支付模拟、订单列表。</td>
+            <td>是</td>
+          </tr>
+          <tr>
+            <td>WebSocket 通知</td>
+            <td>新订单提示、催单提示。</td>
+            <td>第二批</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="stack">
+      <h2>3. 技术选型</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>类别</th>
+            <th>方案</th>
+            <th>理由</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>构建工具</td>
+            <td>Vite</td>
+            <td>启动快、配置少，适合学习阶段。</td>
+          </tr>
+          <tr>
+            <td>框架</td>
+            <td>Vue 3</td>
+            <td>语法清晰，生态成熟，适合后台和移动端 H5。</td>
+          </tr>
+          <tr>
+            <td>语言</td>
+            <td>JavaScript 或 TypeScript</td>
+            <td>建议初学阶段先用 JavaScript，减少类型系统学习成本；若你希望长期维护，可改 TypeScript。</td>
+          </tr>
+          <tr>
+            <td>UI 组件库</td>
+            <td>Element Plus</td>
+            <td>管理端表格、表单、弹窗、分页成熟，开发效率高。</td>
+          </tr>
+          <tr>
+            <td>移动端 UI</td>
+            <td>Vant</td>
+            <td>适合 H5 点餐页、地址页、订单页。</td>
+          </tr>
+          <tr>
+            <td>路由</td>
+            <td>Vue Router</td>
+            <td>管理端和用户端分区路由。</td>
+          </tr>
+          <tr>
+            <td>状态管理</td>
+            <td>Pinia</td>
+            <td>保存登录信息、购物车摘要、营业状态。</td>
+          </tr>
+          <tr>
+            <td>HTTP</td>
+            <td>Axios</td>
+            <td>统一 baseURL、token、错误处理。</td>
+          </tr>
+          <tr>
+            <td>图表</td>
+            <td>ECharts</td>
+            <td>数据统计模块使用。</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <strong>建议：</strong>首版采用 Vue 3 + JavaScript + Element Plus + Vant。这样更容易聚焦后端接口联调。
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2>4. 项目结构</h2>
+      <pre><code>sky-takeout-frontend
+├─ index.html
+├─ package.json
+├─ vite.config.js
+├─ src
+│  ├─ main.js
+│  ├─ App.vue
+│  ├─ router
+│  │  └─ index.js
+│  ├─ api
+│  │  ├─ request.js
+│  │  ├─ admin.js
+│  │  ├─ employee.js
+│  │  ├─ category.js
+│  │  ├─ dish.js
+│  │  ├─ setmeal.js
+│  │  ├─ order.js
+│  │  └─ user.js
+│  ├─ stores
+│  │  ├─ adminAuth.js
+│  │  ├─ userAuth.js
+│  │  ├─ shop.js
+│  │  └─ cart.js
+│  ├─ layouts
+│  │  ├─ AdminLayout.vue
+│  │  └─ UserLayout.vue
+│  ├─ views
+│  │  ├─ admin
+│  │  └─ user
+│  ├─ components
+│  │  ├─ admin
+│  │  └─ user
+│  ├─ styles
+│  │  ├─ base.css
+│  │  ├─ admin.css
+│  │  └─ mobile.css
+│  └─ utils
+│     ├─ format.js
+│     └─ constants.js
+└─ public
+   └─ images</code></pre>
+    </section>
+
+    <section id="visual">
+      <h2>5. 视觉与交互原则</h2>
+      <h3>5.1 管理端</h3>
+      <ul>
+        <li>整体风格：清爽、信息密度适中、以表格和表单为中心。</li>
+        <li>布局：左侧导航 + 顶部栏 + 内容区。</li>
+        <li>主色：蓝色用于主要操作，绿色用于启用/完成，红色用于删除/取消，橙色用于待处理。</li>
+        <li>表格：保留筛选栏、分页、状态标签、操作按钮。</li>
+        <li>表单：新增/编辑页面优先使用抽屉或独立页面，复杂模块如菜品/套餐可使用独立页面。</li>
+      </ul>
+
+      <h3>5.2 用户端 H5</h3>
+      <ul>
+        <li>移动端宽度按 375px 到 430px 优化，同时兼容桌面浏览器居中展示。</li>
+        <li>首页突出营业状态、分类、菜品图片、价格和加购按钮。</li>
+        <li>购物车固定在底部，显示数量、金额、结算按钮。</li>
+        <li>订单状态清晰可见，用户可以取消、再来一单、催单。</li>
+      </ul>
+
+      <h3>5.3 空状态和错误状态</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>场景</th>
+            <th>界面行为</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>列表为空</td>
+            <td>展示空状态和新增按钮，例如“暂无菜品，去新增”。</td>
+          </tr>
+          <tr>
+            <td>接口失败</td>
+            <td>统一 Message/Toast 提示后端返回的 <code>msg</code>。</td>
+          </tr>
+          <tr>
+            <td>未登录</td>
+            <td>跳转到对应登录页，并清理本地 token。</td>
+          </tr>
+          <tr>
+            <td>店铺打烊</td>
+            <td>用户端可浏览菜单，但结算按钮禁用并提示“店铺已打烊”。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="admin-pages">
+      <h2>6. 管理端页面设计</h2>
+
+      <h3>6.1 登录页</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/login</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>POST /admin/tokens</code></td>
+          </tr>
+          <tr>
+            <th>元素</th>
+            <td>账号输入框、密码输入框、登录按钮、错误提示。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.2 工作台</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/dashboard</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/shop/status</code>、<code>GET /admin/order/statistics</code></td>
+          </tr>
+          <tr>
+            <th>元素</th>
+            <td>营业状态开关、待接单数量、待派送数量、今日订单、快捷入口。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.3 员工管理</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/employees</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/employees</code>、<code>POST /admin/employees</code>、<code>PUT /admin/employees/{id}</code>、<code>PATCH /admin/employees/{id}/status</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>按员工 ID、姓名、身份证号搜索，分页展示账号、姓名、手机号、性别、身份证号、头像、状态、创建/更新时间，支持添加员工、编辑员工、启用/禁用。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.4 分类管理</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/categories</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/category/page</code>、<code>POST /admin/category</code>、<code>PUT /admin/category</code>、<code>DELETE /admin/category</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>按分类名称/类型搜索、新增、编辑、删除、启用/禁用。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.5 菜品管理</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/dishes</code>、<code>/admin/dishes/new</code>、<code>/admin/dishes/:id/edit</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/dish/page</code>、<code>GET /admin/dish/{id}</code>、<code>POST /admin/dish</code>、<code>PUT /admin/dish</code>、<code>DELETE /admin/dish</code>、<code>POST /admin/dish/status/{status}</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>筛选、图片上传、基础信息、价格、描述、口味维护、起售/停售、批量删除。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.6 套餐管理</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/setmeals</code>、<code>/admin/setmeals/new</code>、<code>/admin/setmeals/:id/edit</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/setmeal/page</code>、<code>GET /admin/setmeal/{id}</code>、<code>POST /admin/setmeal</code>、<code>PUT /admin/setmeal</code>、<code>DELETE /admin/setmeal</code>、<code>POST /admin/setmeal/status/{status}</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>套餐基础信息、选择菜品、设置份数、自动计算参考价格、起售/停售。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.7 订单管理</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/orders</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/order/conditionSearch</code>、<code>GET /admin/order/details/{id}</code>、<code>PUT /admin/order/confirm</code>、<code>PUT /admin/order/rejection</code>、<code>PUT /admin/order/delivery/{id}</code>、<code>PUT /admin/order/complete/{id}</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>条件查询、状态标签、订单详情抽屉、接单、拒单、取消、派送、完成。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.8 数据统计</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/admin/reports</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /admin/report/turnoverStatistics</code>、<code>GET /admin/report/userStatistics</code>、<code>GET /admin/report/orderStatistics</code>、<code>GET /admin/report/top10</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>日期范围选择、折线图、柱状图、排行表、导出按钮。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="user-pages">
+      <h2>7. 用户端页面设计</h2>
+
+      <h3>7.1 用户登录页</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/user/login</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>POST /user/user/login</code></td>
+          </tr>
+          <tr>
+            <th>说明</th>
+            <td>首版使用“模拟微信登录”按钮，生成 mock code 调后端。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>7.2 点餐首页</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/user/home</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /user/shop/status</code>、<code>GET /user/category/list</code>、<code>GET /user/dish/list</code>、<code>GET /user/setmeal/list</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>分类侧栏、商品列表、商品详情、口味选择、加入购物车、底部购物车栏。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>7.3 购物车与结算</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/user/cart</code>、<code>/user/checkout</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /user/shoppingCart/list</code>、<code>POST /user/shoppingCart/add</code>、<code>POST /user/shoppingCart/sub</code>、<code>DELETE /user/shoppingCart/clean</code>、<code>POST /user/order/submit</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>购物车明细、数量调整、清空、选择地址、备注、餐具数量、提交订单。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>7.4 地址管理</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/user/addresses</code>、<code>/user/addresses/new</code>、<code>/user/addresses/:id/edit</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /user/addressBook/list</code>、<code>POST /user/addressBook</code>、<code>PUT /user/addressBook</code>、<code>DELETE /user/addressBook</code>、<code>PUT /user/addressBook/default</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>地址列表、新增地址、编辑地址、删除地址、设置默认地址。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>7.5 订单中心</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>路径</th>
+            <td><code>/user/orders</code>、<code>/user/orders/:id</code></td>
+          </tr>
+          <tr>
+            <th>接口</th>
+            <td><code>GET /user/order/page</code>、<code>GET /user/order/orderDetail/{id}</code>、<code>PUT /user/order/payment</code>、<code>PUT /user/order/cancel/{id}</code>、<code>POST /user/order/repetition/{id}</code>、<code>GET /user/order/reminder/{id}</code></td>
+          </tr>
+          <tr>
+            <th>功能</th>
+            <td>订单列表、订单详情、模拟支付、取消订单、再来一单、催单。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>7.6 用户端主流程</h3>
+      <div class="flow">
+        <div>模拟微信登录</div>
+        <div>查看营业状态</div>
+        <div>选择分类和商品</div>
+        <div>加入购物车</div>
+        <div>确认地址和备注</div>
+        <div>提交订单</div>
+        <div>模拟支付</div>
+        <div>查看订单状态</div>
+      </div>
+    </section>
+
+    <section id="components">
+      <h2>8. 公共组件</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>组件</th>
+            <th>使用位置</th>
+            <th>职责</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>AdminLayout</code></td>
+            <td>管理端全部页面</td>
+            <td>侧边栏、顶部栏、面包屑、退出登录。</td>
+          </tr>
+          <tr>
+            <td><code>SearchBar</code></td>
+            <td>管理端列表页</td>
+            <td>统一筛选区域和查询/重置按钮。</td>
+          </tr>
+          <tr>
+            <td><code>StatusTag</code></td>
+            <td>员工、分类、菜品、套餐、订单</td>
+            <td>根据状态显示颜色和文字。</td>
+          </tr>
+          <tr>
+            <td><code>ImageUploader</code></td>
+            <td>菜品、套餐</td>
+            <td>封装图片上传、预览、删除。</td>
+          </tr>
+          <tr>
+            <td><code>FlavorEditor</code></td>
+            <td>菜品表单</td>
+            <td>维护口味名称和值。</td>
+          </tr>
+          <tr>
+            <td><code>DishPicker</code></td>
+            <td>套餐表单</td>
+            <td>从菜品列表中选择套餐组成。</td>
+          </tr>
+          <tr>
+            <td><code>OrderDetailDrawer</code></td>
+            <td>管理端订单列表</td>
+            <td>展示订单、地址、明细、备注和操作按钮。</td>
+          </tr>
+          <tr>
+            <td><code>MobileShell</code></td>
+            <td>用户端页面</td>
+            <td>移动端容器、底部导航、页面背景。</td>
+          </tr>
+          <tr>
+            <td><code>CartBar</code></td>
+            <td>用户端点餐页</td>
+            <td>购物车数量、金额、结算入口。</td>
+          </tr>
+          <tr>
+            <td><code>FoodCard</code></td>
+            <td>用户端菜单</td>
+            <td>商品图片、名称、描述、价格、加购按钮。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <h2>9. 接口封装方案</h2>
+
+      <h3>9.1 Axios 实例</h3>
+      <pre><code>// src/api/request.js
+import axios from 'axios'
+
+const request = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
+  timeout: 10000
+})
+
+request.interceptors.request.use((config) => {
+  const adminToken = localStorage.getItem('admin_token')
+  const userToken = localStorage.getItem('user_token')
+  const token = config.url.startsWith('/admin') ? adminToken : userToken
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+request.interceptors.response.use(
+  (response) => {
+    const body = response.data
+    if (body.code !== 1) {
+      return Promise.reject(new Error(body.msg || '请求失败'))
+    }
+    return body.data
+  },
+  (error) => Promise.reject(error)
+)
+
+export default request</code></pre>
+
+      <h3>9.2 API 模块示例</h3>
+      <pre><code>// src/api/dish.js
+import request from './request'
+
+export function pageDish(params) {
+  return request.get('/admin/dish/page', { params })
+}
+
+export function getDish(id) {
+  return request.get(`/admin/dish/${id}`)
+}
+
+export function createDish(data) {
+  return request.post('/admin/dish', data)
+}
+
+export function updateDish(data) {
+  return request.put('/admin/dish', data)
+}
+
+export function deleteDish(ids) {
+  return request.delete('/admin/dish', { params: { ids: ids.join(',') } })
+}</code></pre>
+    </section>
+
+    <section id="state">
+      <h2>10. 状态管理</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Store</th>
+            <th>状态</th>
+            <th>用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>adminAuth</code></td>
+            <td><code>token</code>、<code>employee</code></td>
+            <td>管理端登录态、员工信息、退出登录。</td>
+          </tr>
+          <tr>
+            <td><code>userAuth</code></td>
+            <td><code>token</code>、<code>user</code></td>
+            <td>用户端登录态、用户信息。</td>
+          </tr>
+          <tr>
+            <td><code>shop</code></td>
+            <td><code>status</code></td>
+            <td>营业状态，管理端可修改，用户端可读取。</td>
+          </tr>
+          <tr>
+            <td><code>cart</code></td>
+            <td><code>items</code>、<code>totalAmount</code>、<code>totalCount</code></td>
+            <td>用户端购物车摘要，实际数据以后端为准。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="routes">
+      <h2>11. 路由设计</h2>
+      <pre><code>[
+  { path: '/', redirect: '/admin/login' },
+  { path: '/admin/login', component: AdminLogin },
+  {
+    path: '/admin',
+    component: AdminLayout,
+    meta: { requiresAdminAuth: true },
+    children: [
+      { path: 'dashboard', component: AdminDashboard },
+      { path: 'employees', component: EmployeeList },
+      { path: 'categories', component: CategoryList },
+      { path: 'dishes', component: DishList },
+      { path: 'dishes/new', component: DishForm },
+      { path: 'dishes/:id/edit', component: DishForm },
+      { path: 'setmeals', component: SetmealList },
+      { path: 'setmeals/new', component: SetmealForm },
+      { path: 'setmeals/:id/edit', component: SetmealForm },
+      { path: 'orders', component: OrderList },
+      { path: 'reports', component: ReportDashboard }
+    ]
+  },
+  { path: '/user/login', component: UserLogin },
+  {
+    path: '/user',
+    component: UserLayout,
+    children: [
+      { path: 'home', component: UserHome },
+      { path: 'cart', component: UserCart },
+      { path: 'checkout', component: Checkout },
+      { path: 'addresses', component: AddressList },
+      { path: 'addresses/new', component: AddressForm },
+      { path: 'addresses/:id/edit', component: AddressForm },
+      { path: 'orders', component: UserOrderList },
+      { path: 'orders/:id', component: UserOrderDetail }
+    ]
+  }
+]</code></pre>
+    </section>
+
+    <section id="milestones">
+      <h2>12. 实现计划</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>阶段</th>
+            <th>前端任务</th>
+            <th>依赖后端接口</th>
+            <th>验收标准</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>阶段 1</td>
+            <td>搭建 Vite + Vue 3 项目，完成路由、布局、Axios、登录页。</td>
+            <td>管理端登录接口。</td>
+            <td>可以登录、保存 token、进入管理端框架。</td>
+          </tr>
+          <tr>
+            <td>阶段 2</td>
+            <td>完成员工、分类管理页面。</td>
+            <td>员工接口、分类接口。</td>
+            <td>能完成列表、搜索、新增、编辑、状态修改。</td>
+          </tr>
+          <tr>
+            <td>阶段 3</td>
+            <td>完成菜品、套餐管理页面和图片上传。</td>
+            <td>菜品接口、套餐接口、上传接口。</td>
+            <td>能新增带图片和口味的菜品，能维护套餐菜品。</td>
+          </tr>
+          <tr>
+            <td>阶段 4</td>
+            <td>完成用户端点餐、购物车、地址、下单、模拟支付。</td>
+            <td>用户端菜单、购物车、地址、订单接口。</td>
+            <td>用户可以完成从选餐到下单的主流程。</td>
+          </tr>
+          <tr>
+            <td>阶段 5</td>
+            <td>完成订单管理、统计报表、WebSocket 提示。</td>
+            <td>订单接口、报表接口、WebSocket。</td>
+            <td>管理端可处理订单，有新订单/催单提示。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>确认点：</strong>如果你同意这个方案，我下一步会创建前端项目骨架，并优先实现管理端登录、后台布局、接口封装和基础页面框架。
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.amu.amutakeout.Mapper.OrderMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into orders (number,status,consignee,address,remark,phone,user_id,address_book_id,amount,pay_status,order_time,pay_method,tableware_number)
+        values (#{number},#{status},#{consignee},#{address},#{remark},#{phone},#{userId},#{addressBookId},#{amount},#{payStatus},#{orderTime},#{payMethod},#{tablewareNumber})
+    </insert>
+    <update id="updateStatus">
+        update  orders set status=#{status} where id=#{id}
+    </update>
+    <update id="pay">
+        update orders set pay_status=1,status=2 where id=#{id} and user_id=#{userId}
+    </update>
+    <select id="pageQuery" resultType="com.amu.amutakeout.pojo.Order">
+        select o.*, a.phone,a.consignee,a.detail as address from orders o left join address_book a on o.address_book_id=a.id
+        <where>
+            <if test="number != null and number !=''">
+                and o.number like concat('%',#{number},'%')
+            </if>
+        <if test="phone != null and phone !=''">
+            and o.phone like concat('%',#{phone},'%')
+        </if>
+        <if test="status != null ">
+            and o.status=#{status}
+        </if>
+        </where>
+        order by order_time desc
+    </select>
+    <select id="getById" resultType="com.amu.amutakeout.pojo.Order">
+    select o.*, a.phone,a.consignee,a.detail as address from orders o left join address_book a on o.address_book_id=a.id where o.id=#{id}
+    </select>
+    <select id="getByIdAndUserId" resultType="com.amu.amutakeout.pojo.Order">
+        select o.*, a.phone, a.consignee, a.detail as address
+        from orders o
+        left join address_book a on o.address_book_id = a.id
+        where o.id = #{id} and o.user_id = #{userId}
+    </select>
+    <select id="countByStatus" resultType="java.lang.Long">
+        select count(*) from orders where status = #{status}
+    </select>
+    <select id="UserPageQuery" resultType="com.amu.amutakeout.pojo.Order">
+        select o.*, a.phone, a.consignee, a.detail as address
+        from orders o
+        left join address_book a on o.address_book_id = a.id
+        <where>
+            o.user_id = #{userId}
+            <if test="status != null">
+                and o.status = #{status}
+            </if>
+        </where>
+        order by o.order_time desc
+    </select>
+    <update id="updateUserOrderStatus">
+        update orders set status = #{status} where id = #{id} and user_id = #{userId}
+    </update>
+</mapper>

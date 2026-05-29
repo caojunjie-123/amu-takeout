@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.amu.amutakeout.Mapper.ShoppingCartMapper">
+    <select id="listByUserId" resultType="com.amu.amutakeout.pojo.ShoppingCart">
+        select sc.*,
+               coalesce(d.name, s.name) as name,
+               coalesce(d.image, s.image) as image
+        from shopping_cart sc
+        left join dish d on sc.dish_id = d.id
+        left join setmeal s on sc.setmeal_id = s.id
+        where sc.user_id = #{userId}
+        order by sc.id desc
+    </select>
+
+    <select id="getSameItem" resultType="com.amu.amutakeout.pojo.ShoppingCart">
+        select * from shopping_cart
+        where user_id = #{userId}
+          and ((#{dishId} is null and dish_id is null) or dish_id = #{dishId})
+          and ((#{setmealId} is null and setmeal_id is null) or setmeal_id = #{setmealId})
+          and ((#{dishFlavor} is null and dish_flavor is null) or dish_flavor = #{dishFlavor})
+        limit 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into shopping_cart(user_id, dish_id, setmeal_id, dish_flavor, number, amount)
+        values(#{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{number}, #{amount})
+    </insert>
+
+    <update id="updateNumber">
+        update shopping_cart set number = #{number} where id = #{id} and user_id = #{userId}
+    </update>
+
+    <update id="incrementNumber">
+        update shopping_cart set number = number + 1 where id = #{id} and user_id = #{userId}
+    </update>
+
+    <delete id="deleteByIdAndUserId">
+        delete from shopping_cart where id = #{id} and user_id = #{userId}
+    </delete>
+
+    <delete id="cleanByUserId">
+        delete from shopping_cart where user_id = #{userId}
+    </delete>
+</mapper>

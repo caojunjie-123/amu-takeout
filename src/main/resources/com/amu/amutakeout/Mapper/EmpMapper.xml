@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.amu.amutakeout.Mapper.EmpMapper">
+    <insert id="insertEmp">
+        insert into emp(username,password,name,phone,gender,status,id_number,image,create_time,update_time)
+        values(#{username},#{password},#{name},#{phone},#{gender},#{status},#{idNumber},#{image},#{createTime},#{updateTime})
+    </insert>
+    <update id="updateById">
+        update emp set username=#{username},password=#{password},name=#{name},phone=#{phone},gender=#{gender},status=#{status},id_number=#{idNumber},image=#{image},update_time=#{updateTime}
+        where id=#{id}
+    </update>
+    <update id="changeStatus">
+        update emp set status=#{status},update_time=now() where id=#{id}
+    </update>
+
+    <select id="pageinfo" resultType="com.amu.amutakeout.pojo.Emp">
+        select * from emp
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+                 <if test="idNumber != null and idNumber != ''">
+                and id_number = #{idNumber}
+            </if>
+                 <if test="id != null">
+                and id = #{id}
+            </if>
+        </where>
+        order by update_time desc
+    </select>
+    <select id="getByUsername" resultType="com.amu.amutakeout.pojo.Emp">
+        select *
+        from emp
+        where username = #{username};
+    </select>
+
+</mapper>

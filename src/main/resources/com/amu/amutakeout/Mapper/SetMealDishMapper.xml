@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.amu.amutakeout.Mapper.SetMealDishMapper">
+    <insert id="insert">
+        insert into setmeal_dish
+        (setmeal_id,dish_id,name,price,copies)
+        values
+        <foreach collection="setmealDishes" item="setmealdish" separator=",">
+            (#{setmealdish.setMealId},#{setmealdish.dishId},#{setmealdish.name},#{setmealdish.price},#{setmealdish.copies})
+        </foreach>
+    </insert>
+    <delete id="deleteBySetMealId">
+        delete from setmeal_dish where setmeal_id = #{setMealId}
+    </delete>
+    <select id="getBySetMealId" resultType="com.amu.amutakeout.pojo.SetMealDish">
+        select * from setmeal_dish where setmeal_id = #{setMealId}
+    </select>
+</mapper>

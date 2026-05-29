@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.amu.amutakeout.Mapper.ReportMapper">
+    <select id="turnoverByDate" resultType="java.util.Map">
+        select date(order_time) as reportDate, coalesce(sum(amount), 0) as value
+        from orders
+        where date(order_time) between #{begin} and #{end}
+          and pay_status = 1
+        group by date(order_time)
+    </select>
+
+    <select id="orderCountByDate" resultType="java.util.Map">
+        select date(order_time) as reportDate, count(*) as value
+        from orders
+        where date(order_time) between #{begin} and #{end}
+        group by date(order_time)
+    </select>
+
+    <select id="countUsers" resultType="java.lang.Long">
+        select count(*) from `user`
+    </select>
+
+    <select id="salesRanking" resultType="java.util.Map">
+        select od.name as name, coalesce(sum(od.number), 0) as number
+        from order_detail od
+        inner join orders o on od.order_id = o.id
+        where date(o.order_time) between #{begin} and #{end}
+        group by od.name
+        order by number desc
+        limit 10
+    </select>
+</mapper>

@@ -1,0 +1,20 @@
+# Java / Maven
+target/
+*.class
+*.log
+
+# Node / Vite
+amu-takeout-frontend/node_modules/
+amu-takeout-frontend/dist/
+*.tsbuildinfo
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime uploads / local env
+upload/
+*.env
+*.local

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amu Takeout RESTful 接口文档</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --brand: #1f6feb;
+      --soft: #e8f1ff;
+      --code: #0b1628;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.65;
+    }
+    header {
+      padding: 38px 24px;
+      color: #fff;
+      background: #0f243f;
+    }
+    header .inner, main {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    main { padding: 24px 20px 56px; }
+    section {
+      margin: 18px 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 12px; }
+    h1 { font-size: 32px; }
+    h2 {
+      margin-top: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+      font-size: 24px;
+    }
+    h3 { margin-top: 22px; font-size: 19px; }
+    h4 { margin-top: 16px; font-size: 16px; }
+    p { margin: 8px 0 14px; }
+    table {
+      width: 100%;
+      margin: 12px 0 18px;
+      border-collapse: collapse;
+      overflow-wrap: anywhere;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f0f4f8; }
+    code, pre { font-family: Consolas, Monaco, "Courier New", monospace; }
+    code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #eef3f8;
+      color: #10243e;
+    }
+    pre {
+      margin: 12px 0 18px;
+      padding: 14px;
+      overflow-x: auto;
+      border-radius: 8px;
+      background: var(--code);
+      color: #d6e4ff;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .meta { color: #d9e7ff; }
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      padding: 0;
+      list-style: none;
+    }
+    .toc a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .method {
+      display: inline-block;
+      min-width: 62px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .get { background: #0969da; }
+    .post { background: #1a7f37; }
+    .put { background: #9a6700; }
+    .patch { background: #8250df; }
+    .delete { background: #cf222e; }
+    .note {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--brand);
+      background: #f4f8ff;
+    }
+    .small { color: var(--muted); font-size: 14px; }
+    @media (max-width: 720px) {
+      header { padding: 28px 16px; }
+      main { padding: 16px 12px 40px; }
+      section { padding: 16px; }
+      h1 { font-size: 26px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>Amu Takeout RESTful 接口文档</h1>
+      <p class="meta">面向当前复现项目的前后端联调文档。所有后端 API 使用 RESTful 风格：路径表示资源，HTTP 方法表示操作。</p>
+      <p class="meta">版本：v1.1 ｜ 后端地址：<code>http://localhost:8080</code> ｜ 前端地址：<code>http://localhost:5173</code></p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>目录</h2>
+      <ul class="toc">
+        <li><a href="#rules">1. 通用规范</a></li>
+        <li><a href="#auth">2. 认证接口</a></li>
+        <li><a href="#employees">3. 员工接口</a></li>
+        <li><a href="#categories">4. 分类接口</a></li>
+        <li><a href="#dishes">5. 菜品接口</a></li>
+        <li><a href="#setmeals">6. 套餐接口</a></li>
+        <li><a href="#shop">7. 店铺状态</a></li>
+        <li><a href="#orders">8. 订单接口</a></li>
+        <li><a href="#reports">9. 报表接口</a></li>
+        <li><a href="#user">10. 用户端接口</a></li>
+        <li><a href="#errors">11. 错误码和联调检查</a></li>
+      </ul>
+    </section>
+
+    <section id="rules">
+      <h2>1. 通用规范</h2>
+      <h3>1.1 RESTful 规则</h3>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>含义</th><th>示例</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td>查询资源</td><td><code>GET /admin/employees?page=1&amp;pageSize=10</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td>创建资源</td><td><code>POST /admin/employees</code></td></tr>
+          <tr><td><span class="method put">PUT</span></td><td>整体修改资源</td><td><code>PUT /admin/employees/{id}</code></td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td>局部修改资源</td><td><code>PATCH /admin/employees/{id}/status</code></td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td>删除资源</td><td><code>DELETE /admin/employees/{id}</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note">路径统一使用复数名词，例如 <code>/employees</code>、<code>/categories</code>、<code>/dishes</code>。不要使用 <code>/add</code>、<code>/delete</code>、<code>/page</code>、<code>/submit</code> 这类动作路径。</div>
+
+      <h3>1.2 请求头</h3>
+      <table>
+        <thead>
+          <tr><th>请求头</th><th>值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Content-Type</code></td><td><code>application/json</code></td><td>普通 JSON 请求。</td></tr>
+          <tr><td><code>Authorization</code></td><td><code>Bearer &lt;token&gt;</code></td><td>登录后访问受保护接口。</td></tr>
+          <tr><td><code>token</code></td><td><code>&lt;token&gt;</code></td><td>前端当前也会兼容发送，后端可以二选一读取。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>1.3 统一响应</h3>
+      <pre><code>{
+  "code": "200",
+  "message": "操作成功",
+  "data": {}
+}</code></pre>
+      <p class="small">建议后续统一成数字 <code>code: 1</code> 或 <code>code: 200</code>，当前前端已经兼容字符串 <code>"200"</code>。</p>
+
+      <h3>1.4 分页响应</h3>
+      <pre><code>{
+  "code": "200",
+  "message": "操作成功",
+  "data": {
+    "total": 51,
+    "records": []
+  }
+}</code></pre>
+    </section>
+
+    <section id="auth">
+      <h2>2. 认证接口</h2>
+      <h3>2.1 管理端登录</h3>
+      <table>
+        <tbody>
+          <tr><th>接口</th><td><span class="method post">POST</span> <code>/admin/tokens</code></td></tr>
+          <tr><th>说明</th><td>创建管理端登录令牌。</td></tr>
+          <tr><th>是否需要 token</th><td>否</td></tr>
+        </tbody>
+      </table>
+      <h4>请求体</h4>
+      <pre><code>{
+  "username": "admin",
+  "password": "123456"
+}</code></pre>
+      <h4>响应体</h4>
+      <pre><code>{
+  "code": "200",
+  "message": "操作成功",
+  "data": {
+    "id": 1,
+    "username": "admin",
+    "name": "管理员",
+    "token": "jwt-token"
+  }
+}</code></pre>
+
+      <h3>2.2 管理端退出</h3>
+      <table>
+        <tbody>
+          <tr><th>接口</th><td><span class="method delete">DELETE</span> <code>/admin/tokens/current</code></td></tr>
+          <tr><th>说明</th><td>删除当前登录令牌。JWT 无状态时前端清理本地 token 即可。</td></tr>
+          <tr><th>是否需要 token</th><td>是</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.3 用户端登录</h3>
+      <table>
+        <tbody>
+          <tr><th>接口</th><td><span class="method post">POST</span> <code>/user/tokens</code></td></tr>
+          <tr><th>说明</th><td>创建用户端登录令牌。复现阶段可用模拟 code。</td></tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "code": "mock-wx-code"
+}</code></pre>
+    </section>
+
+    <section id="employees">
+      <h2>3. 员工接口</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/employees</code></td><td><code>page</code>、<code>pageSize</code>、<code>id?</code>、<code>name?</code>、<code>idNumber?</code></td><td>分页/条件查询员工，可按员工 ID、姓名、身份证号筛选。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/admin/employees</code></td><td>JSON</td><td>新增员工。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/employees/{id}</code></td><td>路径参数 <code>id</code></td><td>查询员工详情。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/admin/employees/{id}</code></td><td>路径参数 <code>id</code>，JSON</td><td>修改员工。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/employees/{id}/status</code></td><td><code>{"status":1}</code></td><td>启用/禁用员工。</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/admin/employees/{id}</code></td><td>路径参数 <code>id</code></td><td>删除员工，初期可不做。</td></tr>
+        </tbody>
+      </table>
+      <h4>员工查询示例</h4>
+      <pre><code>GET /admin/employees?page=1&amp;pageSize=10&amp;id=1&amp;name=张&amp;idNumber=110101199001011234</code></pre>
+      <h4>新增/修改请求体</h4>
+      <pre><code>{
+  "username": "zhangsan",
+  "name": "张三",
+  "password": "123456",
+  "phone": "13800138000",
+  "gender": 1,
+  "idNumber": "110101199001011234",
+  "image": "http://localhost:8080/images/employee.png",
+  "status": 1
+}</code></pre>
+    </section>
+
+    <section id="categories">
+      <h2>4. 分类接口</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/categories</code></td><td><code>page?</code>、<code>pageSize?</code>、<code>name?</code>、<code>type?</code></td><td>分页或列表查询分类。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/admin/categories</code></td><td>JSON</td><td>新增分类。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/admin/categories/{id}</code></td><td>JSON</td><td>修改分类。</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/admin/categories/{id}</code></td><td>路径参数 <code>id</code></td><td>删除分类。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/categories/{id}/status</code></td><td><code>{"status":1}</code></td><td>启用/禁用分类。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/categories</code></td><td><code>type?</code></td><td>用户端查询启用分类。</td></tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "name": "热销菜品",
+  "type": 1,
+  "sort": 1,
+  "status": 1
+}</code></pre>
+    </section>
+
+    <section id="dishes">
+      <h2>5. 菜品接口</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/dishes</code></td><td><code>page?</code>、<code>pageSize?</code>、<code>name?</code>、<code>categoryId?</code>、<code>status?</code></td><td>分页或列表查询菜品。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/admin/dishes</code></td><td>JSON</td><td>新增菜品。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/dishes/{id}</code></td><td>路径参数 <code>id</code></td><td>查询菜品详情。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/admin/dishes/{id}</code></td><td>JSON</td><td>修改菜品。</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/admin/dishes?ids=1,2</code></td><td><code>ids</code></td><td>批量删除菜品。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/dishes/{id}/status</code></td><td><code>{"status":1}</code></td><td>起售/停售。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/dishes</code></td><td><code>categoryId</code></td><td>用户端按分类查询起售菜品。</td></tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "name": "宫保鸡丁",
+  "categoryId": 1,
+  "price": 28.00,
+  "image": "http://localhost:8080/images/dish.png",
+  "description": "经典家常菜",
+  "status": 1,
+  "flavors": [
+    { "name": "辣度", "value": "[\"不辣\",\"微辣\",\"中辣\"]" }
+  ]
+}</code></pre>
+    </section>
+
+    <section id="setmeals">
+      <h2>6. 套餐接口</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/setmeals</code></td><td><code>page?</code>、<code>pageSize?</code>、<code>name?</code>、<code>categoryId?</code>、<code>status?</code></td><td>分页查询套餐。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/admin/setmeals</code></td><td>JSON</td><td>新增套餐。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/setmeals/{id}</code></td><td>路径参数 <code>id</code></td><td>查询套餐详情。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/admin/setmeals/{id}</code></td><td>JSON</td><td>修改套餐。</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/admin/setmeals?ids=1,2</code></td><td><code>ids</code></td><td>批量删除套餐。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/setmeals/{id}/status</code></td><td><code>{"status":1}</code></td><td>起售/停售。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/setmeals</code></td><td><code>categoryId</code></td><td>用户端按分类查询套餐。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/setmeals/{id}/dishes</code></td><td>路径参数 <code>id</code></td><td>查询套餐内菜品。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="shop">
+      <h2>7. 店铺状态和文件</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/shop-status</code></td><td>无</td><td>管理端查询营业状态。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/admin/shop-status</code></td><td><code>{"status":1}</code></td><td>设置营业状态。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/shop-status</code></td><td>无</td><td>用户端查询营业状态。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/admin/files</code></td><td><code>multipart/form-data</code></td><td>上传图片文件。</td></tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "code": "200",
+  "message": "操作成功",
+  "data": "http://localhost:8080/images/abc.png"
+}</code></pre>
+    </section>
+
+    <section id="orders">
+      <h2>8. 订单接口</h2>
+      <h3>8.1 管理端订单</h3>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/orders</code></td><td><code>page</code>、<code>pageSize</code>、<code>number?</code>、<code>phone?</code>、<code>status?</code></td><td>分页/条件查询订单。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/orders/{id}</code></td><td>路径参数 <code>id</code></td><td>查询订单详情。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/orders/{id}/status</code></td><td><code>{"status":3}</code></td><td>接单。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/orders/{id}/status</code></td><td><code>{"status":4}</code></td><td>派送。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/orders/{id}/status</code></td><td><code>{"status":5}</code></td><td>完成订单。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/admin/orders/{id}/status</code></td><td><code>{"status":6,"reason":"已打烊"}</code></td><td>拒单或取消。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/orders/statistics</code></td><td>无</td><td>订单状态数量统计。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>8.2 用户端订单</h3>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method post">POST</span></td><td><code>/user/orders</code></td><td>JSON</td><td>提交订单。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/user/orders/{id}/payments</code></td><td>路径参数 <code>id</code></td><td>创建支付记录，初期可模拟支付。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/orders</code></td><td><code>page</code>、<code>pageSize</code>、<code>status?</code></td><td>用户订单分页查询。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/orders/{id}</code></td><td>路径参数 <code>id</code></td><td>查询用户订单详情。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/user/orders/{id}/status</code></td><td><code>{"status":6}</code></td><td>用户取消订单。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/user/orders/{id}/reminders</code></td><td>路径参数 <code>id</code></td><td>创建催单提醒。</td></tr>
+        </tbody>
+      </table>
+      <h4>提交订单请求体</h4>
+      <pre><code>{
+  "addressId": 1,
+  "payMethod": 1,
+  "remark": "不要香菜",
+  "tablewareNumber": 2,
+  "amount": 60.00
+}</code></pre>
+    </section>
+
+    <section id="reports">
+      <h2>9. 报表接口</h2>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/reports/turnover</code></td><td><code>begin</code>、<code>end</code></td><td>营业额统计。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/reports/users</code></td><td><code>begin</code>、<code>end</code></td><td>用户统计。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/reports/orders</code></td><td><code>begin</code>、<code>end</code></td><td>订单统计。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/reports/sales-rankings</code></td><td><code>begin</code>、<code>end</code></td><td>商品销量排行。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/admin/report-files</code></td><td><code>begin?</code>、<code>end?</code></td><td>导出 Excel 文件。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="user">
+      <h2>10. 用户端购物车和地址</h2>
+      <h3>10.1 购物车</h3>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/cart-items</code></td><td>无</td><td>查询购物车。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/user/cart-items</code></td><td>JSON</td><td>添加购物车项。</td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/user/cart-items/{id}/quantity</code></td><td><code>{"number":2}</code></td><td>修改购物车项数量。</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/user/cart-items</code></td><td>无</td><td>清空购物车。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/user/cart-items/batches</code></td><td><code>{"sourceOrderId":1}</code></td><td>再来一单，批量加入购物车。</td></tr>
+        </tbody>
+      </table>
+      <pre><code>{
+  "dishId": 100,
+  "setmealId": null,
+  "dishFlavor": "微辣"
+}</code></pre>
+
+      <h3>10.2 地址</h3>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>路径</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/addresses</code></td><td>无</td><td>查询地址列表。</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/user/addresses</code></td><td>JSON</td><td>新增地址。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/addresses/{id}</code></td><td>路径参数 <code>id</code></td><td>查询地址详情。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/user/addresses/{id}</code></td><td>JSON</td><td>修改地址。</td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/user/addresses/{id}</code></td><td>路径参数 <code>id</code></td><td>删除地址。</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/user/default-address</code></td><td>无</td><td>查询默认地址。</td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/user/default-address</code></td><td><code>{"addressId":1}</code></td><td>设置默认地址。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="errors">
+      <h2>11. 错误码和联调检查</h2>
+      <table>
+        <thead>
+          <tr><th>场景</th><th>HTTP 状态</th><th>业务响应</th><th>处理建议</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>未登录</td><td>401</td><td><code>{"code":"401","message":"请先登录"}</code></td><td>前端清理 token 并跳转登录。</td></tr>
+          <tr><td>参数错误</td><td>400</td><td><code>{"code":"400","message":"参数错误"}</code></td><td>检查请求体字段名。</td></tr>
+          <tr><td>资源不存在</td><td>404</td><td><code>{"code":"404","message":"资源不存在"}</code></td><td>检查路径和 id。</td></tr>
+          <tr><td>唯一约束冲突</td><td>409</td><td><code>{"code":"409","message":"用户名已存在"}</code></td><td>检查 username、phone、idNumber。</td></tr>
+          <tr><td>服务端异常</td><td>500</td><td><code>{"code":"500","message":"服务器异常"}</code></td><td>看后端控制台日志。</td></tr>
+        </tbody>
+      </table>
+      <h3>联调顺序</h3>
+      <ol>
+        <li>先用浏览器或 Apifox 测 <code>GET /admin/employees?page=1&amp;pageSize=10</code>。</li>
+        <li>确认响应头存在 <code>Access-Control-Allow-Origin</code>，避免跨域问题。</li>
+        <li>再打开前端页面，F12 查看 Network 请求路径是否和本文档一致。</li>
+        <li>如果接口成功但页面不显示，检查返回结构是否是 <code>data.total</code> 和 <code>data.records</code>。</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

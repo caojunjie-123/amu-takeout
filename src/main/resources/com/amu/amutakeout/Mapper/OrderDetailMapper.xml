@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.amu.amutakeout.Mapper.OrderDetailMapper">
+    <insert id="insertBatch">
+        insert into order_detail(order_id, dish_id, setmeal_id, name, number, amount)
+        values
+        <foreach collection="orderDetails" item="item" separator=",">
+            (#{item.orderId}, #{item.dishId}, #{item.setmealId}, #{item.name}, #{item.number}, #{item.amount})
+        </foreach>
+    </insert>
+
+    <select id="getByOrderId" resultType="com.amu.amutakeout.pojo.OrderDetail">
+        select * from order_detail where order_id=#{orderId}
+    </select>
+</mapper>
